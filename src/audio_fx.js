@@ -300,6 +300,19 @@ export async function createAudioEngine(micStream) {
     intensity = Math.max(0, Math.min(1, value));
   }
 
+  // ---- level mikrofon (untuk efek visual reaktif suara) ----
+  function getLevel() {
+    if (!micAnalyser || !timeBuf) return 0;
+    micAnalyser.getByteTimeDomainData(timeBuf);
+    let sum = 0;
+    for (let i = 0; i < timeBuf.length; i++) {
+      const v = (timeBuf[i] - 128) / 128;
+      sum += v * v;
+    }
+    // RMS 0..1, sedikit diperkuat lalu dibatasi.
+    return Math.min(1, Math.sqrt(sum / timeBuf.length) * 3.2);
+  }
+
   // ---- deteksi tepuk ----
   // Tepuk harus benar-benar keras dan tajam. Ambang dibuat tinggi supaya
   // suara kecil (bicara, ketukan meja, musik pelan) tidak ikut memicu.
@@ -400,6 +413,7 @@ export async function createAudioEngine(micStream) {
     startBeat,
     stopBeat,
     setIntensity,
+    getLevel,
     detectClap,
     destroy,
   };

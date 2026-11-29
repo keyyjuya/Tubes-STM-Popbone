@@ -316,6 +316,32 @@ function drawFloaters(ctx, state) {
   }
 }
 
+function drawAudioPulse(ctx, state) {
+  const level = state.audioLevel || 0;
+  if (level < 0.02) return;
+  const W = state.width;
+  const H = state.height;
+
+  // Cincin tepi yang berdenyut mengikuti volume mikrofon.
+  ctx.save();
+  const glow = ctx.createRadialGradient(
+    W / 2, H / 2, Math.min(W, H) * (0.32 - level * 0.1),
+    W / 2, H / 2, Math.max(W, H) * 0.72
+  );
+  glow.addColorStop(0, rgba(PALETTE.sage, 0));
+  glow.addColorStop(1, rgba(PALETTE.sage, 0.06 + level * 0.3));
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.globalCompositeOperation = "lighter";
+  ctx.lineWidth = 3 + level * 14;
+  ctx.strokeStyle = rgba(PALETTE.pink, 0.12 + level * 0.5);
+  ctx.shadowBlur = 24;
+  ctx.shadowColor = rgba(PALETTE.sage, 0.6);
+  ctx.strokeRect(6, 6, W - 12, H - 12);
+  ctx.restore();
+}
+
 function drawHud(ctx, state) {
   const W = state.width;
   const H = state.height;
@@ -482,6 +508,7 @@ export function drawFrame(ctx, state) {
   }
 
   drawVideo(ctx, state);
+  drawAudioPulse(ctx, state);
   drawRipples(ctx, state);
   drawBubbles(ctx, state);
   drawParticles(ctx, state);

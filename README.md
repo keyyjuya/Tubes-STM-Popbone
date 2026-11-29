@@ -46,30 +46,112 @@ Lalu buka `http://localhost:8000`. Koneksi internet dibutuhkan saat pertama kali
 | Skor ×2 + beat makin ramai | Visual + audio | Kepalan tangan ditahan ±0,5 detik |
 | Bom memecahkan semua gelembung | Visual + audio | Telapak dibuka lebar dengan jari direntangkan & ditahan ±0,4 detik |
 | Level naik, gelembung makin cepat | Visual | Setiap kelipatan 500 poin |
+| Denyut tepi layar reaktif volume | Visual (audio) | Level mikrofon (AnalyserNode RMS) |
 
 
 ## Rancangan pipeline
 
-[Wajib ditulis sendiri oleh kelompok: diagram dan alasan tiap tahap.]
+```
+Kamera + Mikrofon (getUserMedia)
+        │
+        ├──► <video> tersembunyi ──► MediaPipe Hand Landmarker (GPU, fallback CPU)
+        │                                   │ 21 titik tangan / frame
+        │                                   ▼
+        │                          proyeksi ke koordinat canvas (cermin)
+        │                                   │
+        │                                   ▼
+        │                    klasifikasi gestur (kepalan, telapak terbuka,
+        │                    jumlah jari, rentang jari) + saringan gerak
+        │                                   │
+        │                                   ▼
+        │                    logika game: tabrakan gelembung, skor, level,
+        │                    combo, bom, pengali ×2
+        │                                   │
+        └──► AudioContext ──► AnalyserNode ─┴──► deteksi tepuk (RMS + onset +
+                 │                                rasio frekuensi tinggi)
+                 │                                   │
+                 ▼                                   ▼
+          synth SFX + beat musik            efek visual reaktif volume
+                 │                                   │
+                 └──────────────┬────────────────────┘
+                                ▼
+                     render canvas 2D (video + neon + partikel + HUD)
+                                │
+                                ├──► tampil ke layar
+                                └──► MediaRecorder (canvas.captureStream + audio)
+                                          │
+                                          ▼
+                                   unduh video bersuara
+```
+
+Alasan tiap tahap:
+
+1. **getUserMedia dulu, sebelum memuat model.** Izin kamera/mikrofon diminta saat
+   tombol Mulai diklik (bukan saat halaman dibuka) supaya browser tidak memblokir
+   permintaan otomatis dan pengguna tahu konteksnya. Resolusi diminta 960×540 @30fps
+   agar deteksi tangan ringan; mikrofon memakai `echoCancellation` agar musik tidak
+   memicu tepuk palsu.
+2. **Deteksi hanya saat ada frame video baru.** `detectForVideo` dipanggil ketika
+   `video.currentTime` berubah, sehingga tidak membuang komputasi model pada frame
+   yang sama. Hasilnya diproyeksikan ke koordinat canvas yang sudah dicerminkan agar
+   gerakan tangan terasa natural (kiri-kanan tidak terbalik).
+3. **Gestur diubah menjadi sinyal boolean, bukan langsung efek.** Kepalan dan
+   telapak terbuka harus *ditahan* (0,5 dtk / 0,35 dtk) dan tangan harus relatif
+   diam (`motion < STABLE_MOTION`). Ini mencegah lambaian tangan memicu bom/combo
+   secara tidak sengaja dan membuat interaksi terasa disengaja.
+4. **Audio diproses di dua jalur.** `AnalyserNode` dipakai untuk mendeteksi tepuk
+   (transien tajam + energi frekuensi tinggi dominan, ditolak jika banyak energi
+   rendah seperti suara "whoosh") sekaligus memberi level volume untuk efek visual
+   berdenyut. Semua suara disintesis Web Audio (tanpa file audio).
+5. **Satu canvas menjadi sumber tampilan dan rekaman.** `canvas.captureStream(30)`
+   digabung dengan `MediaStreamDestination` dari audio engine, lalu direkam
+   `MediaRecorder`. Karena gambar dan suara berasal dari pipeline yang sama,
+   hasil rekaman sinkron.
 
 ## Evaluasi FPS dan latensi
 
+Angka FPS dan latensi ditampilkan langsung di kanan atas aplikasi
+(`NN FPS · NN ms`). FPS dihitung dari selisih waktu antar-frame asli; latensi adalah
+rata-rata waktu proses satu frame (deteksi tangan + logika + render).
+
 | Perangkat | Browser | FPS rata-rata | Latensi |
 |-----------|---------|---------------|---------|
-| [isi] | [isi] | [isi] | [isi] |
+| Windows 10/11, Chrome (uji otomatis, webcam 960×540@30) | Chrome 158 | 20–26 FPS | 39–46 ms |
+| Windows 10/11, Edge | Edge | (ukur manual) | (ukur manual) |
+
+Target tugas = 15 FPS; hasil uji otomatis di Chrome sudah di atas target. Latensi yang
+dimaksud adalah waktu proses per frame (deteksi tangan + logika + render), bukan
+latensi kamera ke layar. Isi baris Edge dengan pengukuran manual sebelum pengumpulan final.
 
 ## Logbook mingguan
 
-- Minggu 1: [isi]
-- Minggu 2: [isi]
+- **Minggu 1 (25–27 Nov):** menyusun kerangka proyek, memindahkan aplikasi ke root
+  repo, membuat README awal, lalu mengimplementasikan inti game: capture kamera,
+  deteksi tangan MediaPipe, gelembung + partikel neon, audio sintesis, dan rekaman.
+- **Minggu 2 (28 Nov):** menambah combo tepuk, densitas gelembung, dan optimasi
+  performa (sprite gelembung di-cache); menambah fitur jeda/keluar serta pembatas
+  kecepatan tangan agar lambaian tidak memicu efek.
+- **Minggu 3 (29 Nov):** memperbaiki pengukuran FPS, menambah pengukuran latensi dan
+  efek visual reaktif volume mikrofon, serta melengkapi dokumentasi README.
 
 ## Keterbatasan
 
-[isi]
+- Membutuhkan koneksi internet saat pertama kali memuat MediaPipe Tasks Vision,
+  model Hand Landmarker, dan font dari CDN.
+- Deteksi tangan menurun saat cahaya redup, tangan keluar frame, atau terlalu jauh
+  dari kamera; disarankan berdiri ±1 meter dengan telapak terlihat.
+- Deteksi tepuk sensitif terhadap lingkungan bising; gunakan headphone agar musik
+  tidak terdeteksi sebagai tepuk. Bila mikrofon ditolak, combo tepuk tidak tersedia
+  (fallback tombol **B** / **X**).
+- Maksimal dua tangan terdeteksi (batas `numHands: 2`), sehingga lebih dari dua orang
+  tidak semuanya ikut berinteraksi.
+- Format rekaman mengikuti dukungan browser (umumnya WebM; sebagian browser MP4).
 
 ## Bagian yang dibantu AI
 
-[Sebutkan bagian kode atau teks yang dibantu AI.]
+Kerangka kode, penulisan modul, dan penyusunan teks README dibantu AI (asisten
+koding). Ide interaksi, pemilihan gestur (kepalan, tepuk, telapak terbuka), aturan
+combo/bom/pengali, serta rancangan pipeline ditentukan dan diverifikasi oleh kelompok.
 
 ## Sumber aset dan kode pihak lain
 

@@ -67,6 +67,8 @@ const state = {
   waveText: 0,
   time: 0,
   fps: 60,
+  latency: 0,
+  audioLevel: 0,
   running: false,
   paused: false,
   recording: false,
@@ -598,7 +600,7 @@ function updateHudDom(dt) {
   else status = `${state.hands.length} tangan`;
   if (statusEl.textContent !== status) statusEl.textContent = status;
 
-  const fps = `${Math.round(state.fps)} FPS`;
+  const fps = `${Math.round(state.fps)} FPS · ${Math.round(state.latency)} ms`;
   if (fpsEl.textContent !== fps) fpsEl.textContent = fps;
 }
 
@@ -612,11 +614,15 @@ function loop(now) {
     return;
   }
 
-  const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+  // FPS diukur dari selisih frame asli (sebelum di-clamp) supaya angka
+  // tetap benar saat frame rate turun di bawah 20 FPS.
+  const rawDt = (now - lastFrame) / 1000;
+  const dt = Math.min(0.05, Math.max(0.001, rawDt));
   lastFrame = now;
   state.time += dt;
-  state.fps = state.fps * 0.9 + (1 / dt) * 0.1;
+  if (rawDt > 0) state.fps = state.fps * 0.9 + (1 / rawDt) * 0.1;
 
+  const frameStart = performance.now();
   state.geom = getCoverGeometry(video, state.width, state.height);
 
   // deteksi tangan hanya saat ada frame video baru
@@ -639,12 +645,21 @@ function loop(now) {
     updateGame(dt, now);
     // detectClap tetap dipanggil agar ambang suara terus diperbarui,
     // tetapi tepuk diabaikan sesaat setelah lanjut dari jeda.
-    if (audio && audio.detectClap() && now > clapIgnoreUntil) onClap(now);
+    if (audio) {
+      state.audioLevel = audio.getLevel();
+      if (audio.detectClap() && now > clapIgnoreUntil) onClap(now);
+    }
   } else {
     updateEffects(dt);
+    if (audio) state.audioLevel = audio.getLevel();
   }
 
   drawFrame(ctx, state);
+
+  // Latensi = waktu proses satu frame (deteksi + logika + render).
+  const cost = performance.now() - frameStart;
+  state.latency = state.latency * 0.9 + cost * 0.1;
+
   updateHudDom(dt);
 }
 
@@ -768,6 +783,8 @@ function resetGame() {
     flash: 0,
     waveText: 0,
     spawnTimer: 0,
+    latency: 0,
+    audioLevel: 0,
     paused: false,
     running: false,
     recording: false,
