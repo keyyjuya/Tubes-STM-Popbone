@@ -150,6 +150,22 @@ function getBubbleSprite(color, gold) {
   return c;
 }
 
+const vignetteCache = new Map();
+
+function getVignette(ctx, W, H) {
+  const key = `${W}x${H}`;
+  const cached = vignetteCache.get(key);
+  if (cached) return cached;
+  const g = ctx.createRadialGradient(
+    W * 0.5, H * 0.5, Math.min(W, H) * 0.2,
+    W * 0.5, H * 0.5, Math.max(W, H) * 0.78
+  );
+  g.addColorStop(0, rgba(PALETTE.slate, 0));
+  g.addColorStop(1, rgba(PALETTE.slate, 0.74));
+  vignetteCache.set(key, g);
+  return g;
+}
+
 function drawVideo(ctx, state) {
   const W = state.width;
   const H = state.height;
@@ -164,13 +180,8 @@ function drawVideo(ctx, state) {
     ctx.drawImage(video, geom.dx, geom.dy, geom.dw, geom.dh);
     ctx.restore();
 
-    const vignette = ctx.createRadialGradient(
-      W * 0.5, H * 0.5, Math.min(W, H) * 0.2,
-      W * 0.5, H * 0.5, Math.max(W, H) * 0.78
-    );
-    vignette.addColorStop(0, rgba(PALETTE.slate, 0));
-    vignette.addColorStop(1, rgba(PALETTE.slate, 0.74));
-    ctx.fillStyle = vignette;
+    // Gradient dibuat sekali per ukuran canvas, bukan tiap frame.
+    ctx.fillStyle = getVignette(ctx, W, H);
     ctx.fillRect(0, 0, W, H);
 
     ctx.fillStyle = rgba(PALETTE.slate, 0.1);

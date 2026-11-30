@@ -85,10 +85,10 @@ const MAX_LEVEL = 15;
 const LEVEL_SPEED_STEP = 0.12;
 const CLAP_BONUS_COOLDOWN = 18000;
 const BOMB_HOLD_TIME = 0.35;
-const STABLE_MOTION = 30;
-// Tangan yang bergeser lebih jauh dari ini per frame deteksi (piksel) dianggap menyapu
-// terlalu cepat dan TIDAK memecahkan gelembung. Lebih kecil = lebih ketat.
-const POP_MAX_MOTION = 45;
+// Ambang gerak dalam piksel/detik (bukan piksel per deteksi) supaya tidak
+// terpengaruh interval deteksi yang bisa bervariasi.
+const STABLE_MOTION_RATE = 900;
+const POP_MAX_MOTION_RATE = 1350;
 
 function computeLevel() {
   return Math.min(MAX_LEVEL, 1 + Math.floor(state.score / LEVEL_SCORE_STEP));
@@ -111,6 +111,30 @@ let rafId = 0;
 let pausedAt = 0;
 let clapIgnoreUntil = 0;
 let micOn = false;
+let lastDetectAt = 0;
+let detCanvas = null;
+let detCtx = null;
+
+// Deteksi tangan dijalankan pada frame yang diperkecil agar model lebih ringan,
+// dan dibatasi ~16 Hz supaya main thread tidak tersandera tiap frame kamera.
+const DETECT_WIDTH = 480;
+const DETECT_MIN_INTERVAL_MS = 60;
+
+function detectFrame() {
+  if (!detCanvas) {
+    detCanvas = document.createElement("canvas");
+    detCanvas.width = DETECT_WIDTH;
+    detCanvas.height = Math.round((DETECT_WIDTH * 9) / 16);
+    detCtx = detCanvas.getContext("2d", { alpha: false });
+  }
+  const vw = video.videoWidth || 16;
+  const vh = video.videoHeight || 9;
+  if (detCanvas.height !== Math.round((DETECT_WIDTH * vh) / vw)) {
+    detCanvas.height = Math.round((DETECT_WIDTH * vh) / vw);
+  }
+  detCtx.drawImage(video, 0, 0, detCanvas.width, detCanvas.height);
+  return detCanvas;
+}
 
 function setLoading(text) {
   loadingText.textContent = text;
@@ -132,10 +156,11 @@ function countExtended(lms) {
   return count;
 }
 
-function updateHands(result) {
+function updateHands(result, elapsedSec) {
   const geom = state.geom;
   const prevHands = state.hands;
   state.hands = [];
+  const dtDetect = Math.max(0.001, elapsedSec || 0.016);
 
   if (!result || !result.landmarks || !result.landmarks.length) {
     state.fist = false;
@@ -163,7 +188,7 @@ function updateHands(result) {
     const extended = countExtended(lms);
     const spread = dist(lms[4], lms[20]) / Math.max(1, handLen);
     const prev = prevHands[i];
-    const motion = prev ? dist(center, prev.center) : 0;
+    const motion = prev ? dist(center, prev.center) / dtDetect : 0;
 
     state.hands.push({
       landmarks: lms,
@@ -178,14 +203,14 @@ function updateHands(result) {
 
   // Gestur hanya dianggap sah kalau tangan relatif diam (bukan lambaian).
   state.fist = state.hands.some(
-    (h) => h.radius > 30 && h.extended <= 1 && h.motion < STABLE_MOTION
+    (h) => h.radius > 30 && h.extended <= 1 && h.motion < STABLE_MOTION_RATE
   );
   state.openPalm = state.hands.some(
     (h) =>
       h.radius > 30 &&
       h.extended >= 4 &&
       h.spread > 1.45 &&
-      h.motion < STABLE_MOTION
+      h.motion < STABLE_MOTION_RATE
   );
   // Telapak sudah terbuka tetapi jari belum cukup lebar -> tampilkan petunjuk.
   state.palmAlmost = state.hands.some(
@@ -269,7 +294,7 @@ function spawnParticles(x, y, color, count, gold) {
 function collidesWithHands(bubble) {
   for (const hand of state.hands) {
     // gerakan terlalu cepat tidak memecahkan gelembung
-    if (hand.motion > POP_MAX_MOTION) continue;
+    if (hand.motion > POP_MAX_MOTION_RATE) continue;
     if (dist(hand.center, bubble) < bubble.r + hand.radius * 0.82) return true;
     for (const idx of [4, 8, 12, 16, 20]) {
       const p = hand.landmarks[idx];
@@ -564,7 +589,7 @@ function updateGame(dt, now) {
         h.radius > 30 &&
         h.extended >= 4 &&
         h.spread > 1.45 &&
-        h.motion < STABLE_MOTION
+        h.motion < STABLE_MOTION_RATE
     );
     if (palmHand) {
       if (!state.openPalmAnchor) {
@@ -632,17 +657,19 @@ function loop(now) {
   const frameStart = performance.now();
   state.geom = getCoverGeometry(video, state.width, state.height);
 
-  // deteksi tangan hanya saat ada frame video baru
+  // Deteksi tangan hanya pada frame video baru, diperkecil, dan dibatasi lajunya.
   if (landmarker && video.readyState >= 2) {
-    if (video.currentTime !== lastVideoTime) {
+    if (video.currentTime !== lastVideoTime && now - lastDetectAt >= DETECT_MIN_INTERVAL_MS) {
+      const detectDt = lastDetectAt ? (now - lastDetectAt) / 1000 : 1 / 16;
       lastVideoTime = video.currentTime;
+      lastDetectAt = now;
       let result = null;
       try {
-        result = detectHands(landmarker, video, now);
+        result = detectHands(landmarker, detectFrame(), now);
       } catch (err) {
         console.warn("deteksi tangan gagal:", err);
       }
-      updateHands(result);
+      updateHands(result, detectDt);
     }
   } else if (!landmarker) {
     state.hands = [];
@@ -879,6 +906,7 @@ function releaseMedia() {
   if (camStream && camStream.getTracks) camStream.getTracks().forEach((t) => t.stop());
   video.srcObject = null;
   lastVideoTime = -1;
+  lastDetectAt = 0;
 }
 
 async function start() {

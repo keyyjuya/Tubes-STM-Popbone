@@ -116,12 +116,29 @@ rata-rata waktu proses satu frame (deteksi tangan + logika + render).
 
 | Perangkat | Browser | FPS rata-rata | Latensi |
 |-----------|---------|---------------|---------|
-| Windows 10/11, Chrome (uji otomatis, webcam 960×540@30) | Chrome 158 | 20–26 FPS | 39–46 ms |
+| Windows 10/11, Chrome (uji otomatis, webcam 960×540@30) | Chrome 158 | 30–40 FPS (median 32,6) | ~40–70 ms |
 | Windows 10/11, Edge | Edge | (ukur manual) | (ukur manual) |
 
 Target tugas = 15 FPS; hasil uji otomatis di Chrome sudah di atas target. Latensi yang
 dimaksud adalah waktu proses per frame (deteksi tangan + logika + render), bukan
 latensi kamera ke layar. Isi baris Edge dengan pengukuran manual sebelum pengumpulan final.
+
+**Catatan optimasi performa.** Profiling menunjukkan deteksi tangan MediaPipe
+(~21–30 ms/frame) jauh lebih mahal daripada render canvas (~4–14 ms), dan angka FPS
+sempat tertahan ~21 karena deteksi dijalankan pada tiap frame kamera 960×540. Perbaikan
+yang dipakai:
+
+- Frame untuk deteksi diperkecil ke 480 px (model lebih ringan; akurasi tetap cukup
+  karena landmark dinormalisasi 0..1).
+- Deteksi dibatasi ~16 Hz (`DETECT_MIN_INTERVAL_MS`), bukan tiap frame kamera, sehingga
+  main thread punya ruang untuk render.
+- Ambang gerak diubah dari piksel/frame menjadi piksel/detik agar tidak berubah arti saat
+  interval deteksi berubah.
+- Gradient vignette di-cache (dibuat sekali per ukuran canvas, bukan tiap frame).
+
+Hasil uji A/B 3 ronde: median **21 → 32,6 FPS** (~+55%) tanpa menurunkan fungsi gestur
+(kepalan ×2 dan bom telapak tetap terpicu). Jika perangkat masih terasa berat, naikkan
+`DETECT_MIN_INTERVAL_MS` ke 90–120 ms atau turunkan `DETECT_WIDTH` ke 384.
 
 ## Logbook mingguan
 
@@ -131,8 +148,10 @@ latensi kamera ke layar. Isi baris Edge dengan pengukuran manual sebelum pengump
 - **Minggu 2 (28 Nov):** menambah combo tepuk, densitas gelembung, dan optimasi
   performa (sprite gelembung di-cache); menambah fitur jeda/keluar serta pembatas
   kecepatan tangan agar lambaian tidak memicu efek.
-- **Minggu 3 (29 Nov):** memperbaiki pengukuran FPS, menambah pengukuran latensi dan
-  efek visual reaktif volume mikrofon, serta melengkapi dokumentasi README.
+- **Minggu 3 (29–30 Nov):** memperbaiki pengukuran FPS, menambah pengukuran latensi dan
+  efek visual reaktif volume mikrofon, melengkapi dokumentasi README, membereskan bug
+  (cooldown bom via keyboard, kebocoran kamera/audio saat start gagal, key repeat), lalu
+  mengoptimalkan performa deteksi (downscale 480 px + throttle ~16 Hz) dari ~21 ke ~33 FPS.
 
 ## Keterbatasan
 
