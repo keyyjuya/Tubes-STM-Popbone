@@ -110,6 +110,7 @@ let hudAccum = 0;
 let rafId = 0;
 let pausedAt = 0;
 let clapIgnoreUntil = 0;
+let micOn = false;
 
 function setLoading(text) {
   loadingText.textContent = text;
@@ -342,8 +343,9 @@ function activateMultiplier(now) {
 }
 
 function triggerBomb(now) {
-  state.bombCooldown = now + 2200;
+  // Bom kosong tidak perlu memulai cooldown.
   if (!state.bubbles.length) return;
+  state.bombCooldown = now + 2200;
 
   const mult = state.multiplierActive ? 2 : 1;
   let gained = 0;
@@ -596,12 +598,17 @@ function updateHudDom(dt) {
 
   let status;
   if (!state.running) status = "Siap";
-  else if (!state.hands.length) status = "Cari tangan…";
-  else status = `${state.hands.length} tangan`;
+  else if (state.paused) status = "Jeda";
+  else if (!state.hands.length) {
+    status = micOn ? "Cari tangan…" : "Cari tangan… (mic off)";
+  } else status = `${state.hands.length} tangan`;
   if (statusEl.textContent !== status) statusEl.textContent = status;
 
-  const fps = `${Math.round(state.fps)} FPS · ${Math.round(state.latency)} ms`;
-  if (fpsEl.textContent !== fps) fpsEl.textContent = fps;
+  // Latensi hanya bermakna saat frame diproses.
+  if (state.running && !state.paused) {
+    const fps = `${Math.round(state.fps)} FPS · ${Math.round(state.latency)} ms`;
+    if (fpsEl.textContent !== fps) fpsEl.textContent = fps;
+  }
 }
 
 // ---- loop utama ----
@@ -798,20 +805,12 @@ async function exitGame() {
   state.running = false;
   state.paused = false;
   started = false;
+  micOn = false;
 
   if (rafId) cancelAnimationFrame(rafId);
   rafId = 0;
 
-  if (audio) {
-    audio.destroy();
-    audio = null;
-    audioStream = null;
-  }
-
-  const camStream = video.srcObject;
-  if (camStream && camStream.getTracks) camStream.getTracks().forEach((t) => t.stop());
-  video.srcObject = null;
-  lastVideoTime = -1;
+  releaseMedia();
 
   resetGame();
 
@@ -826,7 +825,7 @@ async function exitGame() {
   stopRecordBtn.disabled = true;
   recordBtn.classList.remove("recording-flash");
   statusEl.textContent = "Siap";
-  fpsEl.textContent = "-- FPS";
+  fpsEl.textContent = "-- FPS · -- ms";
 
   startScreen.classList.remove("hidden");
   startBtn.disabled = false;
@@ -861,11 +860,27 @@ window.addEventListener("keydown", (event) => {
     return;
   }
   if (state.paused) return;
+  if (event.repeat) return;
   if (event.code === "KeyB") onClap(performance.now());
-  else if (event.code === "KeyX" && state.bubbles.length) triggerBomb(performance.now());
+  else if (event.code === "KeyX" && state.bubbles.length) {
+    // Hormati cooldown yang sama seperti jalur gestur.
+    if (performance.now() > state.bombCooldown) triggerBomb(performance.now());
+  }
 });
 
 // ---- mulai ----
+function releaseMedia() {
+  if (audio) {
+    audio.destroy();
+    audio = null;
+    audioStream = null;
+  }
+  const camStream = video.srcObject;
+  if (camStream && camStream.getTracks) camStream.getTracks().forEach((t) => t.stop());
+  video.srcObject = null;
+  lastVideoTime = -1;
+}
+
 async function start() {
   if (started) return;
   startBtn.disabled = true;
@@ -907,10 +922,13 @@ async function start() {
     }
 
     statusEl.textContent = micStream ? "Live" : "Live (mikrofon off)";
+    micOn = !!micStream;
     lastFrame = performance.now();
     if (!rafId) rafId = requestAnimationFrame(loop);
   } catch (err) {
     console.error(err);
+    // Jangan biarkan kamera/mikrofon & AudioContext tetap hidup saat start gagal.
+    releaseMedia();
     loading.hidden = true;
     startBtn.disabled = false;
     errorMsg.hidden = false;

@@ -17,7 +17,7 @@
 1. Buka URL aplikasi, lalu klik **Mulai Bermain**.
 2. Izinkan akses **kamera** (dan **mikrofon** bila muncul permintaan). Mikrofon dipakai untuk mendeteksi tepuk; bila ditolak, game tetap jalan tanpa bonus tepuk.
 3. Berdiri ±1 meter dari kamera dengan telapak tangan terlihat.
-4. Sentuhkan telapak ke gelembung untuk memecahkannya. Tahan kepalan ±0,5 detik untuk skor ×2, tepuk tangan **keras** untuk combo (satu-satunya sumber combo) + gelombang emas dengan jeda 18 detik, dan buka telapak lebar dengan **jari direntangkan lalu ditahan ±0,4 detik** untuk bom. Gelembung makin cepat turun dan makin rapat seiring naiknya level (tiap 500 poin).
+4. Sentuhkan telapak ke gelembung untuk memecahkannya. Tahan kepalan ±0,5 detik untuk skor ×2, tepuk tangan **keras** untuk combo (satu-satunya sumber combo) + gelombang emas dengan jeda 18 detik, dan buka telapak lebar dengan **jari direntangkan lalu ditahan ±0,35 detik** untuk bom. Gelembung makin cepat turun dan makin rapat seiring naiknya level (tiap 500 poin).
 5. Tekan **● Rekam** untuk merekam sesi (canvas + audio) lalu **■ Stop & Unduh** untuk menyimpan file video.
 
 Cadangan pemicu lewat keyboard (mis. mikrofon tidak tersedia): **B** = gelombang bonus, **X** = bom. Gunakan headphone agar suara musik tidak ikut terdeteksi sebagai tepuk.
@@ -44,7 +44,7 @@ Lalu buka `http://localhost:8000`. Koneksi internet dibutuhkan saat pertama kali
 | Pecah gelembung + partikel + SFX pop | Visual + audio | Telapak/tangan menyentuh gelembung |
 | Bonus tepuk + combo + gelombang emas | Visual + audio | Tepuk tangan keras terdeteksi mikrofon (jeda 18 detik, combo hanya dari tepuk) |
 | Skor ×2 + beat makin ramai | Visual + audio | Kepalan tangan ditahan ±0,5 detik |
-| Bom memecahkan semua gelembung | Visual + audio | Telapak dibuka lebar dengan jari direntangkan & ditahan ±0,4 detik |
+| Bom memecahkan semua gelembung | Visual + audio | Telapak dibuka lebar dengan jari direntangkan & ditahan ±0,35 detik |
 | Level naik, gelembung makin cepat | Visual | Setiap kelipatan 500 poin |
 | Denyut tepi layar reaktif volume | Visual (audio) | Level mikrofon (AnalyserNode RMS) |
 
