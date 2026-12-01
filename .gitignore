@@ -2,3 +2,17 @@ node_modules/
 .DS_Store
 *.log
 .vscode/
+
+# LaTeX build artifacts (report/)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.out
+*.synctex.gz
+*.toc
+*.xdv
+
