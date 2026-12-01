@@ -11,15 +11,11 @@
 \captionsetup[figure]{name=Gambar}
 \usepackage{tabulary}
 \usepackage{minted}
-% \usepackage{amsmath}
 \usepackage{fancyhdr}
-% \usepackage{amssymb}
-% \usepackage{amsthm}
 \usepackage{placeins}
-% \usepackage{amsfonts}
-\usepackage{graphicx}
 \usepackage[all]{xy}
 \usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
 \usepackage{verbatim}
 \usepackage[left=2cm,right=2cm,top=3cm,bottom=2.5cm]{geometry}
 \usepackage{hyperref}
@@ -38,7 +34,7 @@
 \usepackage[scaled]{beramono}
 % Enable inserting code into the document
 \usepackage{listings}
-\usepackage{xcolor} 
+\usepackage{xcolor}
 % custom color & style for listing
 \definecolor{codegreen}{rgb}{0,0.6,0}
 \definecolor{codegray}{rgb}{0.5,0.5,0.5}
@@ -46,21 +42,21 @@
 \definecolor{backcolour}{rgb}{0.95,0.95,0.92}
 \definecolor{LightGray}{gray}{0.9}
 \lstdefinestyle{mystyle}{
-	backgroundcolor=\color{backcolour},   
+	backgroundcolor=\color{backcolour},
 	commentstyle=\color{green},
 	keywordstyle=\color{codegreen},
 	numberstyle=\tiny\color{codegray},
 	stringstyle=\color{codepurple},
 	basicstyle=\ttfamily\footnotesize,
-	breakatwhitespace=false,         
-	breaklines=true,                 
-	captionpos=b,                    
-	keepspaces=true,                 
-	numbers=left,                    
-	numbersep=5pt,                  
-	showspaces=false,                
+	breakatwhitespace=false,
+	breaklines=true,
+	captionpos=b,
+	keepspaces=true,
+	numbers=left,
+	numbersep=5pt,
+	showspaces=false,
 	showstringspaces=false,
-	showtabs=false,                  
+	showtabs=false,
 	tabsize=2
 }
 \lstset{style=mystyle}
@@ -69,9 +65,9 @@
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%% Data Diri %%%%%%%%%%%%%%%%%%%%%%%%
-\newcommand{\student}{\textbf{Isi Nama Di Sini (Dan Nim Di Sini)}}
-\newcommand{\course}{\textbf{Nama Mata Kuliah (Kode Mata Kuliah)}}
-\newcommand{\assignment}{\textbf{xxx}}
+\newcommand{\student}{\textbf{Kezia Adelina Tamba (124140046)}}
+\newcommand{\course}{\textbf{Sistem Teknologi Multimedia (IF25-40305)}}
+\newcommand{\assignment}{\textbf{Tugas Besar}}
 
 %%%%%%%%%%%%%%%%%%% using theorem style %%%%%%%%%%%%%%%%%%%%
 \newtheorem{thm}{Theorem}
@@ -82,17 +78,14 @@
 \newtheorem{coro}[thm]{Corollary}
 \newtheorem{quest}{Question}[section]
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\usepackage{lipsum}%% a garbage package you don't need except to create examples.
-\usepackage{fancyhdr}
 \pagestyle{fancy}
-\lhead{Nama Mahasiswa di Header (Nim Mahasiswa di Header)}
-\rhead{ \thepage}
-\cfoot{\textbf{Judul Tugas diketik di sini}}
+\lhead{Kezia A. Tamba, Dintani M. Hamdi, Naura A. Nurhanifa}
+\rhead{\thepage}
+\cfoot{\textbf{PopBone: Game Pemecah Gelembung dengan Rangka Neon Tangan}}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0.4pt}
 
 %%%%%%%%%%%%%%  Shortcut for usual set of numbers  %%%%%%%%%%%
-
 \newcommand{\N}{\mathbb{N}}
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\Q}{\mathbb{Q}}
@@ -109,123 +102,285 @@
 \end{center}
 \noindent
 \rule{17cm}{0.2cm}\\[0.3cm]
-Nama: \student \hfill Tugas Ke: \assignment\\[0.1cm]
-Mata Kuliah: \course \hfill Tanggal: Tanggalnya\\
+Nama: \student\\
+Dintani Metha Hamdi (124140116) \hfill Tugas Ke: \assignment\\
+Naura Aziza Nurhanifa (124140072) \hfill Tanggal: 1 Desember 2026\\
+Mata Kuliah: \course \hfill\\
 \rule{17cm}{0.05cm}
 \vspace{0.1cm}
 
+\begin{center}
+	{\LARGE\bfseries PopBone: Game Pemecah Gelembung\\[2pt] dengan Rangka Neon Tangan}\\[4pt]
+	{\large Laporan Tugas Besar}
+\end{center}
 
+\section{Pendahuluan}
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% BODY DOCUMENT %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Header Pertama}
-    Untuk menggunakan header, anda cukup membuat $\backslash${\tt{section}} pada bagian script anda. Penomoran pada header akan otomatis dibuat. Jika anda membutuhkan line break, anda dapat membubuhkan dua garis miring dengan backslash seperti berikut $\backslash\backslash$
+\subsection{Latar Belakang}
+Perkembangan teknologi multimedia memungkinkan kamera web yang umum dipakai untuk
+berperan sebagai pengontrol permainan tanpa perangkat tambahan. Deteksi tangan
+secara \emph{real-time} membuka peluang interaksi yang lebih alami: pemain cukup
+menggerakkan tangan di depan kamera. PopBone adalah game pemecah gelembung berbasis
+browser yang mengubah tangan pemain menjadi ``rangka neon'' interaktif. Seluruh
+proses berjalan di perangkat pengguna (\emph{client-side}) sehingga tidak memerlukan
+server, instalasi, maupun unggahan video.
 
-\section{Cara Mencantumkan Link}
-    Anda dapat memulai belajar menulis di \LaTeX dengan menulis tugas atau laporan yang sesungguhnya. Pada awalnya mungkin terasa sulit. Namun jika anda dengan tekun tetap berlatih, justru menulis di LaTeX akan membuat anda terbiasa dan malah lebih menyenangkan ketimbang menulis di Microsoft Word.\\
-    Jika anda ingin mencantumkan link di \LaTeX anda dapat melakukannya dengan perintah $\backslash${\tt{href}}, misalnya pada tautan berikut ini \href{http://aldi_tob_2000.staff.gunadarma.ac.id/Downloads/files/17359/Membuat+dokumen+dengan+latex.pdf}{(Sumber: PDF Tutorial Belajar Latex)}.
-    
-\subsection{Sub Header atau Sub Chapter}
-     Untuk menggunakan subheader, anda cukup membuat $\backslash${\tt{subsection}} atau bahkan  $\backslash${\tt{subsubsection}} untuk sub-sub bab. Lalu bagaimana untuk membuat subheader atau bahkan header namun tanpa penomoran? Cek keterangan di bawah ini.
+\subsection{Tujuan}
+Tujuan tugas besar ini adalah membangun game browser yang (1) mendeteksi tangan
+secara \emph{real-time} melalui webcam, (2) menerjemahkan pose tangan menjadi aksi
+permainan (memecah gelembung, pengali skor, bom, dan combo), (3) menyajikan umpan
+balik audio-visual yang reaktif, serta (4) berjalan pada laju minimal 15 FPS sesuai
+target tugas.
 
-\subsection*{Header Tanpa Penomoran}
-     Untuk menggunakan subheader tanpa penomoran, anda cukup membuat $\backslash${\tt{subsection*}} atau bahkan  $\backslash${\tt{subsubsection*}} maupun $\backslash${\tt{section*}}.
-    
-\subsection{Bold, Italic, Plaintext}
-\begin{itemize}
-    \item Anda dapat membuat cetak tebal dengan perintah $\backslash${\tt{textbf}} seperti \textbf{berikut ini}.
-    \item Anda dapat membuat cetak miring dengan perintah $\backslash${\tt{textit}} seperti \textit{berikut ini}. \item Untuk menggaris bawahi, tinggal ketikkan perintah $\backslash${\tt{underline}} seperti \underline{berikut ini}.
-    \item Untuk membuat list seperti tulisan ini, gunakan perintah $\backslash${\tt{item}} diantara
-\end{itemize}
+\subsection{Batasan}
+Game berjalan di browser modern yang mendukung \texttt{getUserMedia}, Web Audio API,
+dan MediaRecorder. Dibutuhkan koneksi internet pada pemuatan pertama untuk mengunduh
+MediaPipe Tasks Vision, model Hand Landmarker, dan font dari CDN. Maksimal dua tangan
+didukung pada satu waktu.
 
-\subsection{Code Snippets}
-    Berikut ini adalah contoh dari penggunaan $\backslash${\tt{begin{lstlisting}}} untuk menulis potongan kode. Dalam kasus ini saya menggunakan bahasa Python. Jika anda menggunakan C atau yang lainnya, tinggal sesuaikan di bagian parameter dari $\backslash${\tt{begin{lstlisting}}}. Anda dapat melihatnya pada code snipptes \ref{labelkode}
-    
-    \begin{lstlisting}[language=Python, caption=Captionnya tulis di sini class,label={labelkode}]
-    
-    class SynthiaDataset(Dataset):
+\section{Landasan Teori}
 
-    CLASSES = [
-        "void", "road", "sidewalk", "building", "wall", "fence", "pole", "traffic light", 
-        "traffic sign", "vegetation", "terrain", "sky", "person", "rider", "car", "truck", 
-        "bus", "train", "motorcycle", "bicycle", "road lines", "other", "road works"
-    ]
-    
-    def __init__(self, path="../SYNTHIA-SF", classes=None, augmentation=None, preprocessing=None, valid=False):
-        self.rootdir = Path(path)
-        self.data_imgs, self.data_gts = self.prepare_data(valid,path)
-        self.valid = valid
+\paragraph{MediaPipe Hand Landmarker.} MediaPipe Hand Landmarker adalah model
+\emph{on-device} yang memprediksi 21 titik (\emph{landmark}) tiga dimensi untuk setiap
+tangan pada mode video \cite{zhang2020mediapipe,mediapipe_hand_landmarker}. Koordinat
+dinyatakan ternormalisasi (0--1) terhadap gambar masukan sehingga dapat diproyeksikan
+ke ukuran tampilan berapa pun. Model dapat dijalankan dengan \emph{delegate} GPU dan
+jatuh ke CPU bila GPU tidak tersedia.
 
-    
-        if classes == None:
-            classes = self.CLASSES 
-        self.class_values = [self.CLASSES.index(cls.lower()) for cls in classes]
-        
-        self.augmentation = augmentation
-        self.preprocessing = preprocessing
-    \end{lstlisting}
+\paragraph{getUserMedia.} API \texttt{MediaDevices.getUserMedia()} meminta izin dan
+mengambil aliran kamera/mikrofon sebagai objek \texttt{MediaStream}
+\cite{mdn_gum}. Aliran video dipasang ke elemen \texttt{<video>} tersembunyi sebagai
+sumber deteksi, sedangkan aliran audio diproses lebih lanjut.
 
-\section{Memuat Multi-Gambar}
-Berikut ini adalah contoh cara untuk memuat multi-gambar.
+\paragraph{Web Audio API.} Web Audio API menyediakan graf pemrosesan audio
+\cite{webaudio}. \emph{Oscillator}, \emph{biquad filter}, dan \emph{gain envelope}
+dipakai untuk menyintesis seluruh efek suara, sedangkan \emph{AnalyserNode} dipakai
+untuk mengukur level volume dan mendeteksi tepuk tangan.
+
+\paragraph{Canvas dan MediaRecorder.} Seluruh visual digambar pada elemen
+\texttt{<canvas>} dengan Canvas 2D. Melalui \texttt{canvas.captureStream()} dan
+\texttt{MediaRecorder}, gambar permainan digabung dengan aliran audio menjadi berkas
+video yang dapat diunduh \cite{mdn_capturestream,mdn_mediarecorder}.
+
+\section{Perancangan Sistem}
+
+Sistem dibagi menjadi lima modul agar mudah diuji dan dirawat: \texttt{capture}
+(kamera/mikrofon), \texttt{landmark} (pemuatan model dan deteksi), \texttt{audio\_fx}
+(sintesis suara, beat, deteksi tepuk), \texttt{video\_fx} (render canvas), dan
+\texttt{recorder} (perekaman). Modul \texttt{main} menyatukan semuanya dan menjalankan
+\emph{game loop}. Alur data ditunjukkan pada Gambar~\ref{fig:pipeline}.
 
 \begin{figure}[h]
-	\centering
-	\begin{subfigure}[b]{0.4\textwidth}
-		\centering
-		\def\svgwidth{\columnwidth}
-		\includegraphics[width=1\textwidth]{Figure/aug1.png}
-		\caption{Augment Result 1}
-		\label{fig:aug-1}
-	\end{subfigure}
-	\qquad %add desired spacing between images, e. g. ~, \quad, \qquad, \hfill etc. 
-	%(or a blank line to force the subfigure onto a new line)
-	\begin{subfigure}[b]{0.4\textwidth}
-		\centering
-		\def\svgwidth{\columnwidth}
-		\includegraphics[width=1\textwidth]{Figure/aug2.png}
-		\caption{Augment Result 2}
-		\label{fig:aug-2}
-	\end{subfigure}
-	\caption{Augmentation Samples}\label{fig:aug}
+\centering
+\begin{tikzpicture}[
+	font=\footnotesize, >=stealth,
+	box/.style={draw, rounded corners=2pt, align=center, text width=9.6cm, inner sep=4pt, fill=black!3},
+	side/.style={draw, rounded corners=2pt, align=center, text width=4.4cm, inner sep=4pt, fill=black!3},
+	ar/.style={->, thick}
+]
+\node[box] (cam) {Kamera + Mikrofon (\texttt{getUserMedia})};
+\node[box, below=3.2mm of cam] (vid) {Elemen \texttt{<video>} tersembunyi (960$\times$540@30)};
+\node[box, below=3.2mm of vid] (lm) {MediaPipe Hand Landmarker (GPU, fallback CPU) -- 21 titik/tangan};
+\node[box, below=3.2mm of lm] (ges) {Proyeksi ke canvas (cermin) + klasifikasi gestur + saringan gerak};
+\node[box, below=3.2mm of ges] (log) {Logika permainan: tabrakan, skor, level, combo, bom, pengali $\times2$};
+\node[box, below=3.2mm of log] (ren) {Render canvas 2D: video + neon + partikel + HUD};
+\node[box, below=3.2mm of ren] (out) {Tampil ke layar \& MediaRecorder (unduh video bersuara)};
+
+\node[side, right=6mm of vid] (actx) {AudioContext};
+\node[side, below=3.2mm of actx] (an) {AnalyserNode};
+\node[side, below=3.2mm of an] (clap) {Deteksi tepuk + level volume};
+
+\draw[ar] (cam) -- (vid);
+\draw[ar] (vid) -- (lm);
+\draw[ar] (lm) -- (ges);
+\draw[ar] (ges) -- (log);
+\draw[ar] (log) -- (ren);
+\draw[ar] (ren) -- (out);
+\draw[ar] (cam.east) -| (actx.north);
+\draw[ar] (actx) -- (an);
+\draw[ar] (an) -- (clap);
+\draw[ar] (clap.west) -| (log.east);
+\end{tikzpicture}
+\caption{Rancangan alur data PopBone. Jalur kiri memproses visi komputer; jalur kanan memproses audio; keduanya bertemu pada logika permainan dan render.}
+\label{fig:pipeline}
 \end{figure}
 
-
-\newpage
-\section{Memuat Gambar}
-Jika anda tidak ingin memuat multi-gambar, alias satu caption hanya berisi satu gambar. Silahkan tiru cara berikut. Apabila anda merasa gambar anda tidak sesuai pada tempatnya, pelajari cara penempatan gambar pada \href{https://www.overleaf.com/learn/latex/Positioning_of_Figures}{tautan berikut ini}.
-\begin{figure}[h]
-    \centering
-    \includegraphics[width=0.8\textwidth]{Figure/ioutrain.png}
-    \caption{Ini Captionnya}
-    \label{fig:my_label}
-\end{figure}
-
-\section{Memuat Tabel}
-Bagian ini adalah bagian yang menurut saya cukup sulit. Namun anda dapat menggunakan bantuan dari table designer yang ada di internet, misalnya \href{https://www.tablesgenerator.com}{TablesGenerator} atau \href{https://www.latex-tables.com}{Latex-Tables}. Ada juga plugin untuk microsoft excel bernama \href{https://ctan.org/tex-archive/support/excel2latex?lang=en}{CTAN}, namun saya jarang mempergunakannya. Contoh tabel dapat dilihat pada Tabel \ref{tab-contoh} berikut.
+\paragraph{Aturan interaksi.} Setiap gestur diubah menjadi sinyal boolean yang harus
+\emph{ditahan} agar tidak terpicu oleh lambaian tangan. Hubungan aksi dan pemicunya
+dirangkum pada Tabel~\ref{tab:gestur}.
 
 \begin{table}[h]
-\caption{Contoh Tabel}
-\label{tab-contoh}
+\caption{Efek permainan dan pemicunya}
+\label{tab:gestur}
 \centering
-\resizebox{12cm}{!}{%
-\begin{tabular}{ccccccccc}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lll}
 \hline
-\multirow{2}{*}{\textbf{Exp}} & \multirow{2}{*}{\textbf{Mask}} & \multicolumn{3}{c}{\textbf{GT}}            & \multicolumn{3}{c}{\textbf{Proposed}}      & \multirow{2}{*}{\textbf{RMSE}} \\ \cline{3-8}
-                              &                                & \textbf{Avg} & \textbf{Max} & \textbf{Min} & \textbf{Avg} & \textbf{Max} & \textbf{Min} &                                \\ \hline
-\multirow{2}{*}{1}            & Yes                            & 89.60        & 114.84        & 70.31        & 89.14        & 118.45        & 68.24        & 3.66                           \\
-                              & No                             & 90.55        & 112.50        & 75.00        & 89.03        & 109.75        & 71.35        & 3.60                            \\ \hline
-\multirow{2}{*}{2}            & Yes                            & 109.84        & 125.98       & 98.44       & 108.62       & 121.30       & 98.26      & 4.04                           \\ 
-                              & No                             & 106.62       & 123.44        & 96.09       & 106.48       & 122.19       & 93.37        & 3.95                           \\ \hline
-3                             & Yes                            & 74.42        & 94.92       & 62.99        & 73.49       & 102.32        & 60.43       & 3.27                         \\ \hline
-Mean                          &                                & 90.61         & 114.34        & 80.57        & 89.70       & 114.80       & 78.33        & 3.63                           \\ \hline
+\textbf{Efek} & \textbf{Jenis} & \textbf{Pemicu} \\ \hline
+Rangka neon tangan & Visual & Tangan terdeteksi kamera \\
+Pecah gelembung + partikel + SFX & Visual + audio & Telapak/tangan menyentuh gelembung \\
+Skor $\times2$ + beat ramai & Visual + audio & Kepalan ditahan $\pm$0,5 detik \\
+Bom (semua gelembung pecah) & Visual + audio & Telapak terbuka lebar, jari direntangkan, ditahan $\pm$0,35 detik \\
+Combo tepuk + gelombang emas & Visual + audio & Tepuk tangan keras (jeda 18 detik) \\
+Level naik, gelembung makin cepat & Visual & Tiap kelipatan 500 poin \\
+Denyut tepi layar & Visual & Level volume mikrofon (RMS) \\ \hline
 \end{tabular}
 }
 \end{table}
 
-\section{Referensi dan Daftar Pustaka}
-Ini bagian yang sedikit \textit{tricky}. Anda harus memasukkan daftar pustaka anda ke sebuah file berekstensi .bib di bagian kiri dari overleaf ini. Konten dot bib ini dapat anda export dengan mudah, entah itu dari google scholar, mendeley, ataupun manajemen sitasi lainnya.\\\\
-Cara penggunaanya pun cukup mudah. Misalnya saat ini saya ingin mensitasi salah satu dokumen yang ada, misalnya wikipedia, saya cukup menuliskan $\backslash${\tt{cite}} yang berisikan cite-key dari entri yang ada di file.bib \cite{Wikipedia_contributors2021-bb}. Contoh lain menuliskan sitasi adalah sebagai berikut \cite{Name2018-hd}.
+\section{Implementasi}
 
-\newpage
+Tampilan antarmuka PopBone saat berjalan ditunjukkan pada Gambar~\ref{fig:tampilan}.
+Elemen utama meliputi skor dan level di kiri atas, rangka neon tangan di tengah,
+gelembung yang jatuh, indikator combo di kiri bawah, serta bar pengali $\times2$.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\textwidth]{Figure/popbone-gameplay.png}
+\caption{Tampilan PopBone saat berjalan: rangka neon tangan, gelembung, pengali $\times2$, indikator combo, dan HUD skor/level.}
+\label{fig:tampilan}
+\end{figure}
+
+\subsection{Akuisisi dan Deteksi Tangan}
+Kamera diminta pada resolusi 960$\times$540, 30 FPS, dan mikrofon memakai
+\texttt{echoCancellation} agar musik permainan tidak memicu tepuk palsu. Deteksi
+dijalankan pada mode video dan dioptimalkan: frame masukan diperkecil ke lebar 480 px
+dan deteksi dibatasi paling cepat setiap 60 ms, seperti pada Kode~\ref{kode:deteksi}.
+Pembatasan ini mencegah \emph{main thread} tersandera oleh model pada setiap frame
+kamera. Agar gerak tangan tidak berubah arti ketika interval deteksi berubah,
+kecepatan gerak dinormalisasi menjadi piksel/detik.
+
+\begin{lstlisting}[caption={Inti deteksi tangan yang dibatasi lajunya (disederhanakan dari \texttt{src/main.js}).},label={kode:deteksi}]
+if (video.currentTime !== lastVideoTime &&
+    now - lastDetectAt >= DETECT_MIN_INTERVAL_MS) {
+  const detectDt = lastDetectAt ? (now - lastDetectAt) / 1000 : 1 / 16;
+  lastVideoTime = video.currentTime;
+  lastDetectAt = now;
+  const result = detectHands(landmarker, detectFrame(), now);
+  updateHands(result, detectDt);
+}
+\end{lstlisting}
+
+\subsection{Proyeksi dan Klasifikasi Gestur}
+Landmark ternormalisasi diproyeksikan ke koordinat canvas dengan geometri
+\emph{cover} agar video mengisi layar tanpa distorsi, lalu dicerminkan
+($x' = 1 - x$) supaya gerakan terasa natural seperti cermin. Dari 21 titik dihitung:
+pusat telapak (rata-rata titik 0, 5, 9, 13, 17), radius telapak, jumlah jari
+terentang (\texttt{countExtended}), dan rentang jari (\emph{spread}). Sebuah jari
+dianggap terentang bila jarak ujung jari ke pergelangan lebih dari 1,06 kali jarak
+sendi \emph{PIP} ke pergelangan. Kepalan dikenali saat jari terentang $\le 1$;
+telapak terbuka lebar saat jari terentang $\ge 4$ dan \emph{spread} $> 1{,}45$.
+
+\subsection{Gestur Sebagai Aksi yang Disengaja}
+Kepalan harus bertahan 0,5 detik untuk memberi pengali $\times2$ selama 5 detik.
+Telapak terbuka harus bertahan 0,35 detik untuk meledakkan bom (jeda 2,2 detik); jika
+tangan berpindah lebih dari 80 piksel, hitungan direset sehingga lambaian tidak
+memicu bom. Pemecahan gelembung memakai uji tabrakan antara pusat/ujung jari tangan
+dan gelembung, dengan syarat kecepatan tangan berada di bawah ambang tertentu
+($1350$ piksel/detik) agar gerakan menyapu cepat tidak ikut memecah.
+
+\subsection{Deteksi Tepuk dan Audio}
+Tepuk dideteksi dari \emph{AnalyserNode} dengan beberapa syarat sekaligus: RMS di atas
+ambang adaptif, puncak sinyal tinggi, energi frekuensi tinggi ($>2$ kHz) dominan,
+energi frekuensi rendah ($<0{,}4$ kHz) kecil (untuk menolak suara desiran angin), dan
+lonjakan mendadak dibanding frame sebelumnya. Jeda internal 450 ms mencegah satu tepuk
+terhitung berkali-kali, sedangkan bonus combo memiliki jeda 18 detik. Seluruh suara
+(pop, bom, bonus, \emph{miss}, dan beat 16 langkah pada 124 BPM) disintesis dengan Web
+Audio sehingga tidak memerlukan berkas audio eksternal. Level volume mikrofon juga
+dipakai untuk menyalakan denyut tepi layar secara reaktif.
+
+\subsection{Perekaman dan Kontrol Sesi}
+Tombol \emph{Rekam} menggabungkan \texttt{canvas.captureStream(30)} dengan aliran
+audio hasil sintesis, lalu merekamnya dengan MediaRecorder (prioritas VP9/Opus, 6
+Mbps). Karena gambar dan suara berasal dari pipeline yang sama, hasil rekaman sinkron.
+Fitur jeda menghentikan pemrosesan dan menangguhkan AudioContext; saat dilanjutkan,
+semua pewaktu berbasis waktu nyata (pengali, cooldown, bom) digeser sebesar durasi
+jeda agar tidak ``makan'' waktu permainan. Fitur keluar menghentikan kamera, mikrofon,
+dan AudioContext sehingga tidak ada sumber daya yang tertinggal.
+
+\section{Pengujian dan Evaluasi}
+
+\subsection{Uji Fungsional}
+Pengujian fungsional dilakukan dengan menyuntikkan landmark sintetis dan kamera palsu
+melalui otomasi browser (Playwright). Hasilnya dirangkum pada
+Tabel~\ref{tab:fungsi}: seluruh gestur utama memicu aksi yang benar.
+
+\begin{table}[h]
+\caption{Hasil uji fungsional gestur}
+\label{tab:fungsi}
+\centering
+\begin{tabular}{llc}
+\hline
+\textbf{Skenario} & \textbf{Hasil yang diharapkan} & \textbf{Status} \\ \hline
+Tangan terbuka statis & Tangan terdeteksi, gelembung bisa dipecah & Lulus \\
+Kepalan ditahan 0,5 detik & Pengali $\times2$ aktif & Lulus \\
+Telapak terbuka + jari lebar & Bom memecah semua gelembung & Lulus \\
+Terus menekan tombol bom & Cooldown dihormati, tidak \emph{spam} & Lulus \\
+\emph{Start} gagal (izin ditolak) & Tidak ada kamera/audio yang tertinggal & Lulus \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Kinerja}
+FPS diukur dari selisih waktu antar-frame sebenarnya, sedangkan latensi adalah
+rata-rata waktu pemrosesan satu frame (deteksi + logika + render). Pengukuran otomatis
+dilakukan pada Chrome dengan webcam 960$\times$540@30 (Tabel~\ref{tab:fps}). Angka ini
+sudah melampaui target 15 FPS. Latensi yang dimaksud adalah biaya komputasi per frame,
+bukan latensi kamera ke layar.
+
+\begin{table}[h]
+\caption{Pengukuran FPS dan latensi}
+\label{tab:fps}
+\centering
+\begin{tabular}{llcc}
+\hline
+\textbf{Perangkat} & \textbf{Browser} & \textbf{FPS} & \textbf{Latensi} \\ \hline
+Windows, uji otomatis (960$\times$540@30) & Chrome 158 & 30--40 (median 32,6) & $\pm$40--70 ms \\
+Windows, pemakaian langsung & Chrome/Edge & (ukur manual) & (ukur manual) \\ \hline
+\end{tabular}
+\end{table}
+
+Profiling menunjukkan deteksi tangan ($\pm$21--30 ms/frame) jauh lebih mahal daripada
+render canvas ($\pm$4--14 ms). Oleh karena itu FPS sempat tertahan di sekitar 21 saat
+deteksi dijalankan setiap frame kamera 960$\times$540. Tiga perbaikan diterapkan:
+memperkecil frame deteksi ke 480 px, membatasi deteksi ke $\pm$16 Hz, dan menyimpan
+gradien \emph{vignette} agar tidak dibuat ulang tiap frame. Uji A/B tiga ronde
+menunjukkan kenaikan median dari 21 menjadi 32,6 FPS ($\pm$+55\%) tanpa menurunkan
+fungsi gestur, seperti terlihat pada Tabel~\ref{tab:ab}.
+
+\begin{table}[h]
+\caption{Perbandingan sebelum dan sesudah optimasi (median 3 ronde)}
+\label{tab:ab}
+\centering
+\begin{tabular}{lcc}
+\hline
+\textbf{Konfigurasi} & \textbf{Resolusi deteksi} & \textbf{Median FPS} \\ \hline
+Sebelum optimasi & 960 px, tiap frame & 21,0 \\
+Sesudah optimasi & 480 px, $\pm$16 Hz & 32,6 \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Keterbatasan}
+\begin{itemize}
+	\item Diperlukan koneksi internet saat pemuatan pertama (MediaPipe, model, font).
+	\item Akurasi deteksi menurun pada cahaya redup, tangan keluar frame, atau terlalu
+	jauh; disarankan berdiri sekitar 1 meter dengan telapak terlihat.
+	\item Deteksi tepuk sensitif terhadap lingkungan bising; penggunaan headphone
+	disarankan. Bila mikrofon ditolak, combo tepuk diganti tombol \textbf{B}.
+	\item Hanya maksimal dua tangan yang dideteksi sehingga interaksi lebih dari dua
+	orang tidak seluruhnya terlayani.
+	\item Format rekaman mengikuti dukungan browser (umumnya WebM, sebagian MP4).
+\end{itemize}
+
+\section{Kesimpulan}
+PopBone berhasil diimplementasikan sebagai game pemecah gelembung berbasis browser
+yang dikendalikan gerakan tangan tanpa perangkat tambahan. Deteksi tangan MediaPipe
+yang dipadukan dengan proyeksi cermin, klasifikasi gestur yang disengaja, dan sintesis
+audio menghasilkan interaksi yang responsif. Optimasi deteksi (downscale 480 px,
+pembatasan $\pm$16 Hz, dan \emph{cache} gradien) menaikkan kinerja dari 21 menjadi
+32,6 FPS median, melampaui target 15 FPS. Pengembangan berikutnya dapat menambahkan
+deteksi dua tangan yang lebih kaya, kalibrasi ambang tepuk otomatis, dan pengukuran
+FPS pada perangkat keras pengguna secara langsung.
+
 \bibliographystyle{IEEEtran}
 \bibliography{Referensi}
 \end{document}

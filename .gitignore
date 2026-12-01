@@ -15,4 +15,5 @@ node_modules/
 *.synctex.gz
 *.toc
 *.xdv
+report/main.pdf
 
