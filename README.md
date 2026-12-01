@@ -91,14 +91,16 @@ Alasan tiap tahap:
    permintaan otomatis dan pengguna tahu konteksnya. Resolusi diminta 960×540 @30fps
    agar deteksi tangan ringan; mikrofon memakai `echoCancellation` agar musik tidak
    memicu tepuk palsu.
-2. **Deteksi hanya saat ada frame video baru.** `detectForVideo` dipanggil ketika
-   `video.currentTime` berubah, sehingga tidak membuang komputasi model pada frame
-   yang sama. Hasilnya diproyeksikan ke koordinat canvas yang sudah dicerminkan agar
-   gerakan tangan terasa natural (kiri-kanan tidak terbalik).
+2. **Deteksi hanya saat ada frame video baru, diperkecil, dan dibatasi lajunya.**
+   `detectForVideo` dipanggil ketika `video.currentTime` berubah, pada frame yang
+   sudah diperkecil ke 480 px dan paling cepat tiap ~60 ms (`DETECT_MIN_INTERVAL_MS`),
+   sehingga model tidak membebani main thread tiap frame kamera. Hasilnya
+   diproyeksikan ke koordinat canvas yang sudah dicerminkan agar gerakan tangan
+   terasa natural (kiri-kanan tidak terbalik).
 3. **Gestur diubah menjadi sinyal boolean, bukan langsung efek.** Kepalan dan
    telapak terbuka harus *ditahan* (0,5 dtk / 0,35 dtk) dan tangan harus relatif
-   diam (`motion < STABLE_MOTION`). Ini mencegah lambaian tangan memicu bom/combo
-   secara tidak sengaja dan membuat interaksi terasa disengaja.
+   diam (`motion < STABLE_MOTION_RATE`, dalam piksel/detik). Ini mencegah lambaian
+   tangan memicu bom/combo secara tidak sengaja dan membuat interaksi terasa disengaja.
 4. **Audio diproses di dua jalur.** `AnalyserNode` dipakai untuk mendeteksi tepuk
    (transien tajam + energi frekuensi tinggi dominan, ditolak jika banyak energi
    rendah seperti suara "whoosh") sekaligus memberi level volume untuk efek visual
