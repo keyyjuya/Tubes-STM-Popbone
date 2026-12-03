@@ -11,8 +11,7 @@
 | Nama | NIM | ID GitHub | Tugas |
 |------|-----|-----------|-------|
 | Kezia Adelina Tamba | 124140046 | keyyjuya | Implementasi inti (deteksi tangan, logika game), efek audio-visual, optimasi performa, pengujian, laporan & dokumentasi |
-| Dintani Metha Hamdi | 124140116 | dinthamdi | Fitur jeda & keluar, pembatas kecepatan gerak tangan, review kode, pengujian |
-| Naura Aziza Nurhanifa | 124140072 | (isi ID GitHub) | Desain UI/UX & palet warna, pengujian gestur, dokumentasi |
+| Dintani Metha Hamdi | 124140116 | dinthamdi | Fitur jeda & keluar, pembatas kecepatan gerak tangan |
 
 ## Cara pakai
 
