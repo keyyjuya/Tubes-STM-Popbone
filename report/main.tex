@@ -138,6 +138,23 @@ dan MediaRecorder. Dibutuhkan koneksi internet pada pemuatan pertama untuk mengu
 MediaPipe Tasks Vision, model Hand Landmarker, dan font dari CDN. Maksimal dua tangan
 didukung pada satu waktu.
 
+\subsection{Pembagian Kerja}
+Pekerjaan dibagi menurut modul dan tahapan pengembangan seperti pada
+Tabel~\ref{tab:kerja}.
+
+\begin{table}[h]
+\caption{Pembagian kerja kelompok}
+\label{tab:kerja}
+\centering
+\begin{tabular}{p{3.6cm}p{2.4cm}p{8cm}}
+\hline
+\textbf{Nama} & \textbf{NIM} & \textbf{Peran} \\ \hline
+Kezia Adelina Tamba & 124140046 & Implementasi inti (deteksi tangan, logika permainan), efek audio-visual, optimasi performa, pengujian, laporan \\
+Dintani Metha Hamdi & 124140116 & Fitur jeda \& keluar, pembatas kecepatan gerak tangan, review kode, pengujian \\
+Naura Aziza Nurhanifa & 124140072 & Desain UI/UX dan palet warna, pengujian gestur, dokumentasi \\ \hline
+\end{tabular}
+\end{table}
+
 \section{Landasan Teori}
 
 \paragraph{MediaPipe Hand Landmarker.} MediaPipe Hand Landmarker adalah model
@@ -298,6 +315,16 @@ semua pewaktu berbasis waktu nyata (pengali, cooldown, bom) digeser sebesar dura
 jeda agar tidak ``makan'' waktu permainan. Fitur keluar menghentikan kamera, mikrofon,
 dan AudioContext sehingga tidak ada sumber daya yang tertinggal.
 
+\subsection{Deploy}
+Aplikasi dideploy sebagai situs statis di GitHub Pages dan dapat dibuka publik melalui
+\url{https://keyyjuya.github.io/Tubes-STM-Popbone/} tanpa login maupun instalasi.
+Karena seluruh pemrosesan berjalan di browser, tidak diperlukan server backend:
+berkas HTML, JavaScript (ES module), dan aset disajikan melalui HTTPS. Izin
+kamera/mikrofon diminta saat tombol \emph{Mulai Bermain} diklik. Model MediaPipe,
+WASM, dan font diunduh dari CDN pada pemuatan pertama, sehingga koneksi internet
+diperlukan sekali di awal; setelah termuat, permainan berjalan lokal di perangkat
+pengguna.
+
 \section{Pengujian dan Evaluasi}
 
 \subsection{Uji Fungsional}
@@ -334,8 +361,7 @@ bukan latensi kamera ke layar.
 \begin{tabular}{llcc}
 \hline
 \textbf{Perangkat} & \textbf{Browser} & \textbf{FPS} & \textbf{Latensi} \\ \hline
-Windows, uji otomatis (960$\times$540@30) & Chrome 158 & 30--40 (median 32,6) & $\pm$40--70 ms \\
-Windows, pemakaian langsung & Chrome/Edge & (ukur manual) & (ukur manual) \\ \hline
+Windows, uji otomatis (960$\times$540@30) & Chrome 158 & 30--40 (median 32,6) & $\pm$40--70 ms \\ \hline
 \end{tabular}
 \end{table}
 
@@ -358,6 +384,18 @@ Sebelum optimasi & 960 px, tiap frame & 21,0 \\
 Sesudah optimasi & 480 px, $\pm$16 Hz & 32,6 \\ \hline
 \end{tabular}
 \end{table}
+
+\subsection{Evaluasi Ketahanan}
+Selain kinerja, ketahanan diuji secara kualitatif pada tiga kondisi yang paling sering
+menjadi masalah pada sistem berbasis kamera.
+\textbf{Cahaya.} Pada pencahayaan redup, kontras tangan terhadap latar menurun sehingga
+jumlah landmark yang stabil berkurang dan gestur lebih sulit terpicu; sumber cahaya
+dari depan sangat membantu.
+\textbf{Jarak.} Pada jarak sekitar 1 meter telapak masih terdeteksi dengan baik,
+tetapi semakin jauh radius telapak mengecil hingga tidak lagi melewati ambang gestur.
+\textbf{Lebih dari satu orang.} Model dibatasi \texttt{numHands: 2}, sehingga hanya
+maksimal dua tangan yang berinteraksi; tangan lain diabaikan. Kondisi ini sesuai
+untuk permainan dua pemain, tetapi bukan untuk kerumunan.
 
 \section{Keterbatasan}
 \begin{itemize}

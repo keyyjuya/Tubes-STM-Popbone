@@ -2,6 +2,13 @@
  * Modul capture: mengambil stream webcam (dan mikrofon bila tersedia)
  * lalu menampilkannya ke elemen video.
  */
+
+/**
+ * Memulai kamera (dan mikrofon bila tersedia) lalu memasangnya ke elemen video.
+ * Mikrofon bersifat opsional: bila ditolak, kamera tetap dijalankan.
+ * @param {HTMLVideoElement} videoEl Elemen video tujuan.
+ * @returns {Promise<MediaStream>} Stream kamera (beserta audio bila ada).
+ */
 export async function startCamera(videoEl) {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     throw new Error("Browser ini tidak mendukung akses kamera (getUserMedia).");

@@ -10,7 +10,9 @@
 
 | Nama | NIM | ID GitHub | Tugas |
 |------|-----|-----------|-------|
-| Kezia Adelina Tamba | 124140046 | keyyjuya | Implementasi kode, desain efek audio-visual, pengujian, dan dokumentasi |
+| Kezia Adelina Tamba | 124140046 | keyyjuya | Implementasi inti (deteksi tangan, logika game), efek audio-visual, optimasi performa, pengujian, laporan & dokumentasi |
+| Dintani Metha Hamdi | 124140116 | dinthamdi | Fitur jeda & keluar, pembatas kecepatan gerak tangan, review kode, pengujian |
+| Naura Aziza Nurhanifa | 124140072 | (isi ID GitHub) | Desain UI/UX & palet warna, pengujian gestur, dokumentasi |
 
 ## Cara pakai
 
@@ -118,12 +120,13 @@ rata-rata waktu proses satu frame (deteksi tangan + logika + render).
 
 | Perangkat | Browser | FPS rata-rata | Latensi |
 |-----------|---------|---------------|---------|
-| Windows 10/11, Chrome (uji otomatis, webcam 960×540@30) | Chrome 158 | 30–40 FPS (median 32,6) | ~40–70 ms |
-| Windows 10/11, Edge | Edge | (ukur manual) | (ukur manual) |
+| Windows 10/11, uji otomatis (webcam 960×540@30) | Chrome 158 | 30–40 FPS (median 32,6) | ~40–70 ms |
 
 Target tugas = 15 FPS; hasil uji otomatis di Chrome sudah di atas target. Latensi yang
 dimaksud adalah waktu proses per frame (deteksi tangan + logika + render), bukan
-latensi kamera ke layar. Isi baris Edge dengan pengukuran manual sebelum pengumpulan final.
+latensi kamera ke layar. Angka diukur otomatis (Playwright) di Chrome; pada perangkat
+atau browser lain (mis. Edge) hasil dapat berbeda dan bisa dicek langsung lewat chip
+`NN FPS · NN ms` di kanan atas saat bermain.
 
 **Catatan optimasi performa.** Profiling menunjukkan deteksi tangan MediaPipe
 (~21–30 ms/frame) jauh lebih mahal daripada render canvas (~4–14 ms), dan angka FPS

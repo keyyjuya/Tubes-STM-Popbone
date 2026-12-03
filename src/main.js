@@ -156,6 +156,12 @@ function countExtended(lms) {
   return count;
 }
 
+/**
+ * Memperbarui data tangan dari hasil deteksi: proyeksi, radius, jumlah jari,
+ * rentang jari, dan kecepatan gerak (piksel/detik).
+ * @param {object|null} result Hasil deteksi Hand Landmarker.
+ * @param {number} elapsedSec Selang waktu sejak deteksi sebelumnya (detik).
+ */
 function updateHands(result, elapsedSec) {
   const geom = state.geom;
   const prevHands = state.hands;
@@ -304,6 +310,12 @@ function collidesWithHands(bubble) {
   return false;
 }
 
+/**
+ * Memecahkan satu gelembung: menambah skor (dengan pengali), memunculkan
+ * partikel/ripple/teks, dan memutar SFX.
+ * @param {number} index Indeks gelembung pada `state.bubbles`.
+ * @param {object} bubble Objek gelembung yang dipecah.
+ */
 function popBubble(index, bubble) {
   state.bubbles.splice(index, 1);
 
@@ -367,6 +379,11 @@ function activateMultiplier(now) {
   }
 }
 
+/**
+ * Meledakkan bom: memecah semua gelembung sekaligus, menambah skor, dan memicu
+ * efek layar serta suara. Tidak memulai cooldown bila tidak ada gelembung.
+ * @param {number} now Waktu sekarang (performance.now()).
+ */
 function triggerBomb(now) {
   // Bom kosong tidak perlu memulai cooldown.
   if (!state.bubbles.length) return;
@@ -407,6 +424,11 @@ function triggerBomb(now) {
   if (audio) audio.playBomb();
 }
 
+/**
+ * Menangani tepuk tangan: menaikkan combo, memunculkan gelombang gelembung emas,
+ * dan memutar suara bonus. Menghormati jeda bonus 18 detik.
+ * @param {number} [now=performance.now()] Waktu sekarang.
+ */
 function onClap(now = performance.now()) {
   if (!state.running) return;
 
@@ -480,6 +502,12 @@ function updateEffects(dt) {
   state.waveText = Math.max(0, state.waveText - dt * 0.7);
 }
 
+/**
+ * Memperbarui seluruh logika permainan: level, spawn gelembung, tabrakan tangan,
+ * gestur (kepalan/bom), combo, dan efek.
+ * @param {number} dt Delta waktu frame (detik, sudah di-clamp).
+ * @param {number} now Waktu sekarang (performance.now()).
+ */
 function updateGame(dt, now) {
   // naik level tiap 500 poin -> gelembung turun makin cepat
   const level = computeLevel();
@@ -637,6 +665,11 @@ function updateHudDom(dt) {
 }
 
 // ---- loop utama ----
+/**
+ * Loop utama permainan: mengukur FPS, menjalankan deteksi (dibatasi lajunya),
+ * memperbarui logika, merender satu frame, dan memperbarui HUD.
+ * @param {number} now Waktu frame dari requestAnimationFrame.
+ */
 function loop(now) {
   rafId = requestAnimationFrame(loop);
 
@@ -896,6 +929,10 @@ window.addEventListener("keydown", (event) => {
 });
 
 // ---- mulai ----
+/**
+ * Menghentikan AudioContext dan seluruh track kamera/mikrofon, lalu mereset
+ * penanda deteksi. Dipakai saat keluar atau ketika start gagal.
+ */
 function releaseMedia() {
   if (audio) {
     audio.destroy();
@@ -909,6 +946,11 @@ function releaseMedia() {
   lastDetectAt = 0;
 }
 
+/**
+ * Memulai sesi: meminta kamera/mikrofon, menyiapkan audio dan model, lalu
+ * menjalankan game loop. Jika gagal, seluruh media dilepas kembali.
+ * @returns {Promise<void>}
+ */
 async function start() {
   if (started) return;
   startBtn.disabled = true;

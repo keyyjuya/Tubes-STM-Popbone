@@ -8,6 +8,13 @@ const MIME_CANDIDATES = [
   "video/mp4",
 ];
 
+/**
+ * Membuat perekam video dari canvas beserta aliran audio, memakai MediaRecorder.
+ * @param {HTMLCanvasElement} canvasEl Canvas sumber gambar.
+ * @param {MediaStream|null} audioStream Aliran audio yang digabung (boleh null).
+ * @returns {{start:Function, stop:Function, pause:Function, resume:Function,
+ *   active:boolean, supported:boolean}} Kendali perekaman.
+ */
 export function createRecorder(canvasEl, audioStream) {
   let mediaRecorder = null;
   let chunks = [];

@@ -18,6 +18,11 @@ export const BUBBLE_COLORS = [
   PALETTE.steel,
 ];
 
+/**
+ * Mengubah string heksadesimal menjadi komponen RGB.
+ * @param {string} hex Warna heksadesimal, mis. "#f7c8d3".
+ * @returns {{r:number,g:number,b:number}} Komponen RGB (0..255).
+ */
 export function hexToRgb(hex) {
   const h = hex.replace("#", "");
   const full =
@@ -31,16 +36,34 @@ export function hexToRgb(hex) {
   return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
 }
 
+/**
+ * Membuat string `rgba()` dari warna heksadesimal dan tingkat transparansi.
+ * @param {string} hex Warna heksadesimal.
+ * @param {number} [alpha=1] Transparansi 0..1.
+ * @returns {string} String warna CSS.
+ */
 export function rgba(hex, alpha = 1) {
   const { r, g, b } = hexToRgb(hex);
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
+/**
+ * Mengubah warna heksadesimal menjadi triplet "r,g,b" (untuk rgba manual).
+ * @param {string} hex Warna heksadesimal.
+ * @returns {string} Triplet komponen, mis. "247,200,211".
+ */
 export function rgbTriplet(hex) {
   const { r, g, b } = hexToRgb(hex);
   return `${r},${g},${b}`;
 }
 
+/**
+ * Mencampur dua warna heksadesimal secara linear.
+ * @param {string} hexA Warna awal.
+ * @param {string} hexB Warna tujuan.
+ * @param {number} t Rasio campuran 0..1 (0 = hexA, 1 = hexB).
+ * @returns {string} Warna hasil dalam heksadesimal.
+ */
 export function mix(hexA, hexB, t) {
   const a = hexToRgb(hexA);
   const b = hexToRgb(hexB);

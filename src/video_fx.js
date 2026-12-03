@@ -39,7 +39,14 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-/** Hitung geometri "cover" agar video mengisi canvas tanpa distorsi. */
+/**
+ * Menghitung geometri "cover" agar video mengisi canvas tanpa distorsi.
+ * @param {HTMLVideoElement} video Elemen video sumber.
+ * @param {number} W Lebar canvas.
+ * @param {number} H Tinggi canvas.
+ * @returns {{dx:number,dy:number,dw:number,dh:number,scale:number,
+ *   W:number,H:number,vw:number,vh:number}} Geometri penempatan video.
+ */
 export function getCoverGeometry(video, W, H) {
   const vw = (video && video.videoWidth) || 16;
   const vh = (video && video.videoHeight) || 9;
@@ -59,7 +66,13 @@ export function getCoverGeometry(video, W, H) {
   };
 }
 
-/** Proyeksikan landmark MediaPipe (0..1) ke koordinat canvas yang sudah dicerminkan. */
+/**
+ * Memproyeksikan landmark MediaPipe (0..1) ke koordinat canvas yang sudah
+ * dicerminkan agar gerakan terasa seperti cermin.
+ * @param {Array<{x:number,y:number,z:number}>} landmarks Landmark ternormalisasi.
+ * @param {object} geom Hasil dari {@link getCoverGeometry}.
+ * @returns {Array<{x:number,y:number,z:number}>} Landmark dalam koordinat canvas.
+ */
 export function projectLandmarks(landmarks, geom) {
   return landmarks.map((lm) => ({
     x: geom.dx + (1 - lm.x) * geom.dw,
@@ -508,6 +521,11 @@ function drawHud(ctx, state) {
   ctx.restore();
 }
 
+/**
+ * Menggambar satu frame lengkap (video, efek, partikel, tangan, HUD) ke canvas.
+ * @param {CanvasRenderingContext2D} ctx Konteks canvas 2D.
+ * @param {object} state State permainan (lihat `state` di main.js).
+ */
 export function drawFrame(ctx, state) {
   const W = state.width;
   const H = state.height;

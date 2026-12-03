@@ -1,0 +1,17 @@
+{
+  "name": "popbone",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PopBone - game pemecah gelembung dengan rangka neon tangan (MediaPipe Hand Landmarker).",
+  "type": "module",
+  "scripts": {
+    "start": "npx --yes serve . -l 8000"
+  },
+  "keywords": [
+    "game",
+    "mediapipe",
+    "hand-tracking",
+    "canvas",
+    "web-audio"
+  ]
+}

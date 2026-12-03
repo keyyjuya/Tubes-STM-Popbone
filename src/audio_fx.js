@@ -2,6 +2,14 @@
  * Modul audio_fx: SFX pop, beat musik, deteksi tepuk, dan pencampuran
  * audio untuk rekaman (Web Audio API).
  */
+/**
+ * Membuat mesin audio: sintesis SFX, beat musik, deteksi tepuk, dan pengukuran
+ * level mikrofon. Semua suara disintesis dengan Web Audio (tanpa berkas audio).
+ * @param {MediaStream|null} micStream Stream mikrofon (opsional).
+ * @returns {Promise<object>} Objek berisi `ctx`, `master`, `recDest`, serta fungsi
+ *   playPop, playMiss, playBonus, playPower, playBomb, startBeat, stopBeat,
+ *   setIntensity, getLevel, detectClap, resume, dan destroy.
+ */
 export async function createAudioEngine(micStream) {
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   if (!AudioCtx) throw new Error("Web Audio API tidak didukung browser ini.");

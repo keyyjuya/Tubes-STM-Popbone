@@ -21,6 +21,11 @@ function buildOptions(HandLandmarker, fileset, delegate) {
   });
 }
 
+/**
+ * Memuat model Hand Landmarker dari CDN, memakai delegate GPU dan jatuh ke CPU
+ * bila GPU gagal.
+ * @returns {Promise<object>} Instance HandLandmarker siap pakai pada mode VIDEO.
+ */
 export async function createHandLandmarker() {
   const vision = await import(`${CDN}/vision_bundle.mjs`);
   const fileset = await vision.FilesetResolver.forVisionTasks(`${CDN}/wasm`);
@@ -33,6 +38,13 @@ export async function createHandLandmarker() {
   }
 }
 
+/**
+ * Mendeteksi tangan pada satu frame sumber gambar.
+ * @param {object} landmarker Instance HandLandmarker.
+ * @param {HTMLVideoElement|HTMLCanvasElement} videoEl Sumber gambar (siap dipakai).
+ * @param {number} timestampMs Waktu monoton naik dalam milidetik.
+ * @returns {object|null} Hasil deteksi berisi daftar `landmarks`, atau null.
+ */
 export function detectHands(landmarker, videoEl, timestampMs) {
   if (!landmarker || !videoEl || videoEl.readyState < 2) return null;
   return landmarker.detectForVideo(videoEl, timestampMs);
