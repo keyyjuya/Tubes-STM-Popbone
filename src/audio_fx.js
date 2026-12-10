@@ -322,17 +322,18 @@ export async function createAudioEngine(micStream) {
   }
 
   // ---- deteksi tepuk ----
-  // Tepuk harus benar-benar keras dan tajam. Ambang dibuat tinggi supaya
-  // suara kecil (bicara, ketukan meja, musik pelan) tidak ikut memicu.
+  // Tepuk = transien tajam (lonjakan mendadak) + energi frekuensi tinggi.
+  // Ambang diturunkan agar mikrofon laptop (gain rendah) tetap bisa memicu,
+  // tetapi tetap butuh onset mendadak supaya bicara/musik rata tidak lolos.
   let lastClap = performance.now();
   let prevRms = 0;
   const rmsHistory = [];
 
-  const CLAP_MIN_RMS = 0.13;
-  const CLAP_MIN_PEAK = 0.68;
-  const CLAP_HI_RATIO = 0.32;
-  const CLAP_LOW_RATIO_MAX = 0.6;
-  const CLAP_COOLDOWN_MS = 450;
+  const CLAP_MIN_RMS = 0.07;
+  const CLAP_MIN_PEAK = 0.38;
+  const CLAP_HI_RATIO = 0.16;
+  const CLAP_LOW_RATIO_MAX = 0.82;
+  const CLAP_COOLDOWN_MS = 400;
 
   function detectClap() {
     if (!micAnalyser || !timeBuf || !freqBuf) return false;
@@ -376,12 +377,12 @@ export async function createAudioEngine(micStream) {
     const lowRatio = total > 0 ? low / total : 0;
 
     const now = performance.now();
-    const dynamicFloor = avg > 0.004 ? avg * 3.5 : CLAP_MIN_RMS;
+    const dynamicFloor = avg > 0.004 ? avg * 2.5 : CLAP_MIN_RMS;
     const threshold = Math.max(CLAP_MIN_RMS, dynamicFloor);
 
-    // Wajib ada lompatan mendadak dibanding frame sebelumnya. Suara rata
-    // atau ketukan beruntun pelan tidak akan lolos.
-    const sharpOnset = rms > prevRms * 1.8;
+    // Wajib ada lonjakan mendadak dibanding baseline (rata-rata) maupun frame
+    // sebelumnya. Bicara/musik yang relatif rata tetap tidak lolos.
+    const sharpOnset = rms > avg * 1.7 && rms > prevRms * 1.25;
     const isClap =
       rms > threshold &&
       peak > CLAP_MIN_PEAK &&

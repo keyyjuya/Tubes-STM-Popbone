@@ -27,9 +27,14 @@ export async function startCamera(videoEl) {
     stream = await navigator.mediaDevices.getUserMedia({
       video: videoConstraints,
       audio: {
+        // Echo cancellation DIBIARKAN AKTIF: browser menghapus suara game
+        // (musik/SFX dari speaker) dari input mikrofon, sehingga tepuk tetap
+        // terdeteksi tanpa perlu headphone. Noise suppression dimatikan agar
+        // transien tepuk tidak ikut dihaluskan; AGC membantu mikrofon laptop
+        // yang gain-nya rendah.
         echoCancellation: true,
         noiseSuppression: false,
-        autoGainControl: false,
+        autoGainControl: true,
       },
     });
   } catch (err) {

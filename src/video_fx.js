@@ -427,6 +427,25 @@ function drawHud(ctx, state) {
     32
   );
 
+  // meter level mikrofon (bantu memastikan suara masuk & tepuk terdeteksi)
+  if (state.running) {
+    const level = Math.max(0, Math.min(1, state.audioLevel || 0));
+    const mW = 150;
+    const mH = 10;
+    const mX = W - 36 - mW;
+    const mY = 54;
+    ctx.textAlign = "left";
+    ctx.font = `700 13px ${FONT_TEXT}`;
+    ctx.fillStyle = rgba(PALETTE.steel, 0.85);
+    ctx.fillText("MIC", mX, mY - 3);
+    ctx.fillStyle = rgba(PALETTE.slate, 0.6);
+    roundRect(ctx, mX + 36, mY - 11, mW - 36, mH, mH / 2);
+    ctx.fill();
+    ctx.fillStyle = rgba(level > 0.05 ? PALETTE.sage : PALETTE.rose, 0.9);
+    roundRect(ctx, mX + 36, mY - 11, Math.max(3, (mW - 36) * level), mH, mH / 2);
+    ctx.fill();
+  }
+
   // indikator rekam
   if (state.recording) {
     const blink = Math.sin(state.time * 6) > 0;
