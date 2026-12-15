@@ -12,6 +12,7 @@
 |------|-----|-----------|-------|
 | Kezia Adelina Tamba | 124140046 | keyyjuya | Implementasi inti (deteksi tangan, logika game), efek audio-visual, optimasi performa, pengujian, laporan & dokumentasi |
 | Dintani Metha Hamdi | 124140116 | dinthamdi | Fitur jeda & keluar, pembatas kecepatan gerak tangan |
+| Naura Aziza Nurhanifa | 124140072 |  |  |
 
 ## Cara pakai
 
